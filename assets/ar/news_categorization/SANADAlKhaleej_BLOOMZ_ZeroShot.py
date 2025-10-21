@@ -63,16 +63,23 @@ def post_process(response):
     label_fixed = label_fixed.replace("category: ", "")
     label_fixed = label_fixed.replace("science/physics", "tech")
     label_fixed = label_fixed.replace("health/nutrition", "medical")
-    if len(label_fixed.split("\s+")) > 1:
-        label_fixed = label_fixed.split("\s+")[0]
-    label_fixed = random.choice(label_fixed.split("/")).strip()
+    
+    if len(label_fixed.split()) > 1:
+        label_fixed = label_fixed.split()[0]
+    
+    if "/" in label_fixed:
+        label_fixed = random.choice(label_fixed.split("/")).strip()
+    
     if "science/physics" in label_fixed:
         label_fixed = label_fixed.replace("science/physics", "tech")
     elif "science and technology" in label:
         label_fixed = "tech"
     elif label_fixed.startswith("culture"):
         label_fixed = label_fixed.split("(")[0]
-
         label_fixed = label_fixed.replace("culture.", "culture")
-
-    return label_fixed
+    
+    label_list = config()["model_args"]["class_labels"]
+    if label_fixed.strip() in label_list:
+        return label_fixed.strip()
+    else:
+        return None
